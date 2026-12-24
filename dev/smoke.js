@@ -386,6 +386,11 @@ const NBSP = String.fromCharCode(0xa0);
     check('a maker range inside the column\'s is kept', same(N.resolveScale(decimal, 10, 50, 0.5), 10, 50, 0.5));
     check('a maker range wider than the column\'s is cut to it', same(N.resolveScale(decimal, -50, 1000, null), 0, 100, 1));
     check('a maker range with nothing between its ends falls back to the column\'s', same(N.resolveScale(decimal, 60, 40, null), 0, 100, 1));
+    // A canvas app hands an unset number over as 0, never null: a maximum of 0 above a minimum of 10 is a blank one.
+    check('canvas: a minimum alone is kept, the unset maximum (0) being the default', same(N.resolveScale(open, 10, 0, 0), 10, 100, 1));
+    check('canvas: nothing set, all three 0: 0 to 100 by 1', same(N.resolveScale(open, 0, 0, 0), 0, 100, 1));
+    check('a maximum of 0 over a negative or blank minimum is the maker\'s', same(N.resolveScale(open, -50, 0, 5), -50, 0, 5)
+        && same(N.resolveScale(N.readColumn({ Type: 'decimal', Precision: 2, MinValue: -100, MaxValue: 100 }, null), null, 0, null), -100, 0, 1));
     check('a whole column\'s step is whole', N.resolveScale(whole, null, null, 0.5).step === 1 && N.resolveScale(whole, null, null, 2.6).step === 3);
     check('a step finer than the column stores is raised to it', N.resolveScale(tenths, null, null, 0.01).step === 0.1);
     check('a step longer than the scale is cut to it', N.resolveScale(decimal, 0, 10, 50).step === 10);

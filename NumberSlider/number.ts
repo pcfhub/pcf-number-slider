@@ -162,10 +162,17 @@ export function decimalsOf(value: number): number {
  * `null`, its manifest default never does (P1) — kept inside the column's own
  * range, which the form refuses to save past (P3). A step is never finer than
  * the column can store, and a whole number's is whole.
+ *
+ * A canvas app has no `null` for a number and hands a blank one over as `0`.
+ * That is the default for a min and no step at all, but a max of 0 above a min
+ * of 10 cannot be meant: it is a blank max, and the min is kept. Over a
+ * negative min, 0 is a max a maker may well mean, so it stays one.
  */
 export function resolveScale(column: Column, makerMin: number | null, makerMax: number | null, makerStep: number | null): Scale {
+    const blankMax = makerMax === 0 && makerMin !== null && makerMin > 0;
+
     let min = makerMin ?? column.declared?.min ?? FALLBACK.min;
-    let max = makerMax ?? column.declared?.max ?? FALLBACK.max;
+    let max = (blankMax ? null : makerMax) ?? column.declared?.max ?? FALLBACK.max;
 
     if (column.declared) {
         min = Math.max(min, column.declared.min);

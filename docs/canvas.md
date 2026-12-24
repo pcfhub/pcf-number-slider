@@ -24,6 +24,10 @@ them, and set **Step** to what the column can hold — `1` for a whole number,
 `0.01` for two decimal places. The control cannot refuse a fraction for a
 whole-number column in a canvas app: the box takes what is typed.
 
+Studio writes `0` for a blank number, and the control cannot tell the two
+apart. So with a negative **Minimum**, always set **Maximum** too: left blank,
+the scale ends at 0.
+
 :::callout{type=warning}
 **0.1.1 and earlier held every canvas value to two decimal places.** A canvas
 app reports two decimal places for any number property, whatever it is bound
